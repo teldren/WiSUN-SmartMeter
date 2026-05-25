@@ -1,0 +1,10 @@
+[Unit]
+Description = WiSUN Smart Meter service
+
+[Service]
+Type=simple
+ExecStart=/home/pi/Wisun-SmartMeter/service.sh
+Restart=on-success
+
+[Install]
+WantedBy=multi-user.target

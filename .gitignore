@@ -1,0 +1,6 @@
+target
+.env
+log
+docs
+._*
+.DS_Store

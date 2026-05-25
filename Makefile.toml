@@ -1,0 +1,28 @@
+[config]
+default_to_workspace = false
+
+[env]
+# RSP_TARGET = "arm-unknown-linux-gnueabihf"
+RSP_TARGET = "aarch64-unknown-linux-gnu"
+
+[tasks.format]
+description = "Format all Rust code"
+command = "cargo"
+args = ["fmt", "--all"]
+
+[tasks.build]
+description = "Build release binary for host target"
+dependencies = ["format"]
+command = "cargo"
+args = ["build", "--release"]
+
+[tasks.build-rsp]
+description = "Cross-build release binary for Raspberry Pi (32-bit armhf) using cargo-zigbuild"
+dependencies = ["format"]
+command = "cargo"
+args = ["zigbuild", "--release", "--target", "${RSP_TARGET}"]
+
+[tasks.test]
+description = "Run all tests"
+command = "cargo"
+args = ["test"]
