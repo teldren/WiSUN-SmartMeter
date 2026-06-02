@@ -31,9 +31,13 @@ impl InfluxDbWriter {
         };
         let tags = format!("sensor_id={}", m.sensor_id);
         let ts_ns = m.received_at.timestamp_nanos_opt().unwrap_or(0);
+        let meter_ts_ns = m
+            .meter_timestamp
+            .and_then(|ts| ts.timestamp_nanos_opt())
+            .unwrap_or(0);
         format!(
-            "{measurement_name},{tags} {field_name}={} {}",
-            m.value, ts_ns
+            "{measurement_name},{tags} {field_name}={},meter_timestamp_ns={} {}",
+            m.value, meter_ts_ns, ts_ns
         )
     }
 
@@ -100,7 +104,7 @@ fn is_temporary_status(status: StatusCode) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use chrono::Utc;
+    use chrono::{TimeZone, Utc};
 
     use crate::{
         config::InfluxDbConfig,
@@ -121,11 +125,12 @@ mod tests {
             sensor_id: "sensor-1".into(),
             kind: MeasurementKind::PowerW,
             value: 123.0,
-            meter_timestamp: None,
+            meter_timestamp: Some(Utc.with_ymd_and_hms(2026, 1, 2, 3, 4, 5).unwrap()),
             received_at: Utc::now(),
         };
         let lp = writer.to_line_protocol(&m);
         assert!(lp.contains("power_w=123"));
+        assert!(lp.contains("meter_timestamp_ns="));
         assert!(lp.contains("sensor_id=sensor-1"));
     }
 }
